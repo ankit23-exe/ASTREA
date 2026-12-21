@@ -1,13 +1,14 @@
-
 # 🌌 ASTREA
 
-### A Space Biology Research Engine
+**An open retrieval and knowledge-graph engine over NASA space biology literature.**
 
-**Winner (1st Place) — NASA International Space Apps Challenge 2025 (Ghaziabad Local Hackathon)** 🏆
+[![License: ISC](https://img.shields.io/badge/License-ISC-blue.svg)](LICENSE)
+[![Status: alpha](https://img.shields.io/badge/status-alpha-orange.svg)](#-status--roadmap)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-ASTREA is an AI-powered research engine designed to help scientists and researchers explore large-scale space biology literature efficiently. It combines **semantic search**, **knowledge graph reasoning**, and **LLM-powered synthesis** to uncover hidden relationships across NASA bioscience studies.
+> **Alpha.** One maintainer supports this project. The API may change. Read [Status & Roadmap](#-status--roadmap) before depending on it.
 
-Built by **Team Andromeda** during the NASA Space Apps Challenge 2025.
+🥇 **1st Place — NASA International Space Apps Challenge 2025 (Ghaziabad local event).** Built by Team Andromeda.
 
 ---
 
@@ -34,7 +35,7 @@ ASTREA introduces a **hybrid retrieval and reasoning system** that:
 
   * a **Vector Database** (semantic similarity)
   * a **Knowledge Graph** (explicit relationships)
-* Answers user queries by **reasoning over both representations**
+* Generates answers from retrieved passages and returns related graph data alongside them
 
 This allows ASTREA to go beyond simple document retrieval and generate **context-aware, insight-driven responses**.
 
@@ -64,8 +65,8 @@ This allows ASTREA to go beyond simple document retrieval and generate **context
    * Related entities and edges fetched from Neo4j
 5. **LLM Reasoning Layer**
 
-   * Retrieved chunks + graph context are combined
-   * LLM generates a grounded, reasoned response
+   * The model receives the retrieved passages
+   * After generation, ASTREA looks up related entities in Neo4j
 
 > This hybrid approach enables both **semantic similarity** and **relational reasoning**.
 
@@ -74,7 +75,7 @@ This allows ASTREA to go beyond simple document retrieval and generate **context
 ## ✨ Key Features
 
 * 🔍 **Semantic Search** across 600+ NASA bioscience studies
-* 🧠 **Hybrid RAG Architecture** (Vector + Knowledge Graph)
+* 🧠 **Retrieval and graph exploration** (Vector + Knowledge Graph)
 * 🕸️ **Entity & Relationship Extraction** using LLMs
 * 📊 **Neo4j Knowledge Graph** for relational exploration
 * 📦 **Pinecone Vector Store** for scalable similarity search
@@ -88,7 +89,7 @@ This allows ASTREA to go beyond simple document retrieval and generate **context
 
 * **Backend**: Node.js, Express.js
 * **Web Scraping**: Axios, Cheerio
-* **LLMs & Embeddings**: OpenAI / Gemini (configurable)
+* **LLMs & Embeddings**: OpenRouter for chat and extraction, Gemini for embeddings
 * **Vector Database**: Pinecone
 * **Knowledge Graph**: Neo4j
 * **Document Processing**: Custom chunking pipeline
@@ -100,17 +101,13 @@ This allows ASTREA to go beyond simple document retrieval and generate **context
 
 ### Prerequisites
 
-Create a `.env` file in the root directory:
+Install Node.js and npm, then run this from the repository root.
 
-```env
-GEMINI_API_KEY=your_api_key
-OPENAI_API_KEY=your_api_key
-PINECONE_INDEX_NAME=your_index_name
-NEO4J_URI=your_neo4j_uri
-NEO4J_USERNAME=your_username
-NEO4J_PASSWORD=your_password
-PORT=8080
+```bash
+cp .env.example .env
 ```
+
+Fill in the credentials in `.env` using [.env.example](.env.example) as a guide. Use an **OpenRouter** key for `OPENAI_API_KEY`. Configure Gemini, a Pinecone index and Neo4j. The repository does not include a populated index.
 
 ### Install dependencies
 
@@ -186,35 +183,12 @@ The CLI supports:
 
 ---
 
-## 🧪 How ASTREA Thinks (Why It’s Different)
+## 🧪 How ASTREA answers a question
 
-### Traditional RAG
-
-```
-Query → Retrieve Documents → LLM → Answer
-```
-
-### ASTREA’s Hybrid Reasoning
-
-```
-Query
-  ↓
-Vector Retrieval (Pinecone)
-  +
-Graph Traversal (Neo4j)
-  ↓
-Reasoning Layer
-  ↓
-LLM
-  ↓
-Insightful Answer
-```
-
-This allows ASTREA to:
-
-* Infer relationships
-* Connect experiments across papers
-* Provide more grounded, explainable answers
+1. Rewrite the question and embed it with Gemini.
+2. Retrieve up to ten matching passages from Pinecone.
+3. Generate an answer using those passages as context.
+4. Look up related entities in Neo4j and return graph data alongside the answer.
 
 ---
 
@@ -239,13 +213,39 @@ This allows ASTREA to:
 
 * 📽️ **Demo Video**:
   [https://drive.google.com/file/d/1sU4GM5Dd47xY-x1pKavkodyNyzcAPI7h/view](https://drive.google.com/file/d/1sU4GM5Dd47xY-x1pKavkodyNyzcAPI7h/view)
-* 📄 **Pitch Deck & Architecture**: Included in repository
+* [System architecture](#-system-architecture)
+
+---
+
+## 👥 Who this is for
+
+- University and lab researchers working with NASA bioscience data who need cross-paper relationships, not document lists
+- Student teams building on NTRS or GeneLab who don't want to rebuild a scraper
+- Developers exploring how to present vector search results alongside graph relationships
+
+The API is still changing. Avoid production use for now.
+
+## 🗺️ Status & Roadmap
+
+Shipped: HTML + PDF ingestion, overlap-aware chunking, dual Pinecone + Neo4j storage, vector retrieval with related graph results, REST API, CLI.
+
+Next, roughly in order:
+
+- [ ] Resumable, deduplicated, rate-limited ingestion against the full NTRS + GeneLab corpus
+- [ ] Retrieval eval harness — gold question set, precision/recall per path, so graph-vs-vector contribution is measured not assumed
+- [ ] Citation grounding — every answer sentence traced to a chunk id and DOI, plus an explicit "insufficient evidence" path
+- [ ] Publishable npm package with Docker Compose (Neo4j + vector store) for self-hosting
+- [ ] Free-tier demo so people can try it without keys
+
+## 📚 Data sources
+
+The project uses NASA space biology literature. Check the source page and reuse terms for each publication, especially third-party material. Re-run ingestion to refresh your local dataset.
 
 ---
 
 ## 📜 License
 
-This project is licensed under the **ISC License**.
+ISC — see [LICENSE](LICENSE).
 
 ---
 
@@ -256,5 +256,3 @@ Special thanks to:
 * **NASA Space Apps Challenge**
 * **Innogeeks & KIET Group of Institutions**
 * Judges and mentors for valuable feedback and guidance
-
-
